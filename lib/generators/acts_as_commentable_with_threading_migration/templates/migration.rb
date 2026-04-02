@@ -6,7 +6,9 @@ class ActsAsCommentableWithThreadingMigration < ActiveRecord::Migration
       t.string :title, :default => ""
       t.text :body, :default => ""
       t.string :subject, :default => ""
-      t.integer :user_id, :default => 0, :null => false
+      t.string :guest_name, :default => ""
+      t.string :guest_email, :default => ""
+      t.integer :user_id, :default => nil, :null => true
       t.integer :parent_id, :lft, :rgt
       t.timestamps
     end
