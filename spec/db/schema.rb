@@ -13,7 +13,9 @@ ActiveRecord::Schema.define(:version => 1) do
     t.string "title", :default => ""
     t.text "body", :default => ""
     t.string "subject", :default => ""
-    t.integer "user_id", :default => 0, :null => false
+    t.string "guest_name", :default => ""
+    t.string "guest_email", :default => ""
+    t.integer "user_id"
     t.integer "parent_id"
     t.integer "lft"
     t.integer "rgt"

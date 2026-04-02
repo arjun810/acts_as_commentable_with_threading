@@ -2,7 +2,9 @@ class Comment < ActiveRecord::Base
   acts_as_nested_set :scope => [:commentable_id, :commentable_type]
   
   validates_presence_of :body
-  validates_presence_of :user
+  validates_presence_of :user, :if => :user_required?
+  validates_presence_of :guest_name, :if => :guest_comment?
+  validates_format_of :guest_email, :with => /\A[^\s]+@[^\s]+\z/, :allow_blank => true
   
   # NOTE: install the acts_as_votable plugin if you 
   # want user to vote on the quality of comments.
@@ -14,12 +16,22 @@ class Comment < ActiveRecord::Base
   # Helper class method that allows you to build a comment
   # by passing a commentable object, a user_id, and comment text
   # example in readme
-  def self.build_from(obj, user_id, comment)
+  def self.build_from(obj, user_id_or_opts, comment = nil, opts = {})
     c = self.new
     c.commentable_id = obj.id 
     c.commentable_type = obj.class.base_class.name 
     c.body = comment 
-    c.user_id = user_id
+
+    if user_id_or_opts.is_a?(Hash)
+      opts = user_id_or_opts
+      c.guest_name = opts[:guest_name] if opts[:guest_name]
+      c.guest_email = opts[:guest_email] if opts[:guest_email]
+    else
+      c.user_id = user_id_or_opts unless user_id_or_opts.nil?
+      c.guest_name = opts[:guest_name] if opts[:guest_name]
+      c.guest_email = opts[:guest_email] if opts[:guest_email]
+    end
+
     c
   end
   
@@ -44,5 +56,17 @@ class Comment < ActiveRecord::Base
   # given the commentable class name and id 
   def self.find_commentable(commentable_str, commentable_id)
     commentable_str.constantize.find(commentable_id)
+  end
+
+  def commenter_name
+    user.try(:name) || guest_name.presence || "Anonymous"
+  end
+
+  def guest_comment?
+    user_id.nil?
+  end
+
+  def user_required?
+    !guest_comment? && guest_name.blank?
   end
 end

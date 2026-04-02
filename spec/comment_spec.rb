@@ -84,4 +84,47 @@ describe Comment do
       end
     end
   end
+
+  describe "guest comments" do
+    it "can be created without a user" do
+      comment = Comment.create!(:body => "Guest comment", :guest_name => "John Doe", :guest_email => "john@example.com")
+      comment.user.should be_nil
+      comment.guest_comment?.should be_true
+    end
+
+    it "requires guest_name when no user is present" do
+      comment = Comment.new(:body => "Anonymous comment")
+      comment.should_not be_valid
+      comment.errors[:guest_name].should_not be_empty
+    end
+
+    it "returns guest_name as commenter_name for guest comments" do
+      comment = Comment.create!(:body => "Guest comment", :guest_name => "Jane Smith")
+      comment.commenter_name.should == "Jane Smith"
+    end
+
+    it "returns 'Anonymous' when no user and no guest_name" do
+      comment = Comment.new(:body => "Test")
+      comment.commenter_name.should == "Anonymous"
+    end
+
+    it "validates guest_email format when provided" do
+      comment = Comment.new(:body => "Test", :guest_name => "John", :guest_email => "invalid-email")
+      comment.should_not be_valid
+      comment.errors[:guest_email].should_not be_empty
+    end
+  end
+
+  describe "build_from with guest attributes" do
+    before do
+      @commentable = Commentable.create!
+    end
+
+    it "creates a guest comment when user_id is nil and guest attrs provided" do
+      comment = Comment.build_from(@commentable, nil, "Guest comment here", :guest_name => "Visitor", :guest_email => "visitor@example.com")
+      comment.save!
+      comment.guest_comment?.should be_true
+      comment.guest_name.should == "Visitor"
+    end
+  end
 end

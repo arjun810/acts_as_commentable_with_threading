@@ -61,6 +61,21 @@ Usage
 
         comment.move_to_child_of(the_desired_parent_comment)
 
+### Guest/Anonymous Comments
+
+Comments can be created by non-authenticated users:
+
+    @comment = Comment.build_from( @article, nil, "Great article!", :guest_name => "John Doe", :guest_email => "john@example.com" )
+    @comment.save
+
+To display the commenter's name:
+
+    @comment.commenter_name  # Returns user.name or guest_name or "Anonymous"
+
+To check if a comment is from a guest:
+
+    @comment.guest_comment?  # Returns true if user_id is nil
+
 * To retrieve all comments for an article, including child comments:
 
         @all_comments = @article.comment_threads
